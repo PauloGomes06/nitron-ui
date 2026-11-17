@@ -229,5 +229,38 @@
     document.body.appendChild(b);
   }
 
-  N.ui = { modal: modal, confirmar: confirmar, avisar: avisar, carregando: carregando, esconderMoldura: esconderMoldura, esc: esc };
+  /* Ícones dos botões (1.8.0): SVG 16 px na cor do texto do botão, desenhados aqui (traço 2, cantos redondos).
+     U.icone("ok") devolve o HTML; nome desconhecido devolve "" (o botão fica só com o texto). Entra por innerHTML/v-html:
+     é constante da biblioteca, sem dado de fora. Nada de "+" ou letra fazendo papel de ícone. */
+  var ICONES = {
+    ok: "M20 6 9 17l-5-5",
+    x: "M18 6 6 18|M6 6l12 12",
+    editar: "M12 20h9|M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z",
+    baixar: "M12 3v12|M7 10l5 5 5-5|M5 21h14",
+    caminhao: "M3 6h11v10H3z|M14 10h4l3 3v3h-7|M7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z|M17 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
+    documento: "M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z|M14 3v5h5|M9 13h6|M9 17h6",
+    prancheta: "M9 3h6v4H9z|M9 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-3|M9 12h6|M9 16h4",
+    seta: "M5 12h14|M13 6l6 6-6 6",
+    atualizar: "M20 11a8 8 0 1 0-2.3 5.7|M20 4v7h-7",
+    refazer: "M4 12a8 8 0 0 1 13.7-5.7L20 8|M20 3v5h-5|M20 12a8 8 0 0 1-13.7 5.7L4 16|M4 21v-5h5",
+    cadeado: "M5 11h14v10H5z|M8 11V7a4 4 0 0 1 7.6-1.7",
+    arquivar: "M3 4h18v4H3z|M5 8v12h14V8|M10 12h4",
+    abrir: "M14 4h6v6|M20 4l-9 9|M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5",
+    clipe: "M21 11.5l-8.6 8.6a5 5 0 0 1-7-7l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8",
+    mensagem: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z",
+    verificado: "M9 12l2 2 4-4|M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z",
+    lixeira: "M4 7h16|M10 11v6|M14 11v6|M6 7l1 13h10l1-13|M9 7V4h6v3",
+    enviar: "M22 2 11 13|M22 2l-7 20-4-9-9-4z",
+    imprimir: "M6 9V3h12v6|M6 18H4v-7h16v7h-2|M8 14h8v7H8z",
+    buscar: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z|M21 21l-4.3-4.3"
+  };
+  function icone(nome) {
+    var d = ICONES[nome];
+    if (!d) return "";
+    return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      d.split("|").map(function (p) { return '<path d="' + p + '"/>'; }).join("") + "</svg>";
+  }
+  icone.nomes = Object.keys(ICONES);
+
+  N.ui = { modal: modal, confirmar: confirmar, avisar: avisar, carregando: carregando, esconderMoldura: esconderMoldura, esc: esc, icone: icone };
 })(window.Nitron);

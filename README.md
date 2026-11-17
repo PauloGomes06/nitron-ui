@@ -117,7 +117,17 @@ da tela fica só com o que é exclusivo dela. Só classes **novas**: telas antig
 - **Cabeçalho e filtros**: `.nui-cabeca` + `.nui-nome-tela`, `.nui-barra` (campos, `.nui-espaco`, `.nui-status`),
   `.nui-abas` / `.nui-aba.sel`.
 - **Resumo**: `.nui-cartoes` > `.nui-cartao` (`-ok`, `-atencao`, `-erro`).
-- **Ações e formulário**: `.nui-acoes` (um único `.nui-bt-primario`; o resto `.nui-bt-secundario`), `.nui-painel` > `h2` +
+- **Botões em níveis (1.8.0)**, cada um com cara própria para ação nunca parecer filtro:
+  `.nui-bt-primario` (cheio, **um só** por grupo: a ação do momento) · `.nui-bt-acao` (contorno + ícone azul: outra decisão,
+  ex. recusar) · `.nui-bt-consulta` (só texto azul: abrir nota, abrir portal, anexar) · `.nui-bt-perigo-leve` (texto
+  vermelho, vai sozinho para o fim de `.nui-acoes`: fechar, excluir) · `.nui-bt-neutro` (cinza claro: atualizar, cancelar,
+  tentar de novo). `.nui-bt-secundario` fica para filtro, colunas e exportar (o da grade). A ação da página (ex. "Novo
+  caso") vai no `.nui-cabeca`, à direita do título, não na barra de filtros. Ícone no começo do botão com
+  `U.icone(nome)` (`U.icone.nomes` lista os 20: ok, x, editar, baixar, caminhao, documento, prancheta, seta, atualizar,
+  refazer, cadeado, arquivar, abrir, clipe, mensagem, verificado, lixeira, enviar, imprimir, buscar). Nada de "+" ou
+  letra fazendo papel de ícone. No Vue: `<button class="nui-bt nui-bt-acao"><span class="nui-ico" v-html="icone('x')"></span>
+  <span>Recusar</span></button>`, com `icone: U.icone` no `setup`. Tela que usa: `&min=1.8.0`.
+- **Ações e formulário**: `.nui-acoes` (um único `.nui-bt-primario`; o resto pelos níveis acima), `.nui-painel` > `h2` +
   `.nui-ajuda` + `.nui-campo`, `.nui-par` (dois por linha, um abaixo de 560 px).
 - **Detalhe**: `.nui-detalhe` > `.nui-duas-colunas` (uma abaixo de 1300 px), `.nui-secao`, `.nui-bloco`, `.nui-texto-pre`.
 - **Mensagens**: `.nui-info` (`-ok`, `-atencao`, `-erro`) para o que precisa ficar visível; `U.avisar` para o que some.

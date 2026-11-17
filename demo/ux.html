@@ -36,17 +36,15 @@
   <section class="cat-peca">
     <h2>Cabeçalho e barra de filtros</h2>
     <p class="cat-uso"><code>.nui-cabeca</code> + <code>.nui-nome-tela</code>, <code>.nui-barra</code> (campos, <code>.nui-espaco</code>, <code>.nui-status</code>), <code>.nui-abas</code>/<code>.nui-aba.sel</code>.</p>
-    <div class="nui-cabeca"><h1 class="nui-nome-tela">Central de exemplos</h1></div>
+    <div class="nui-cabeca"><h1 class="nui-nome-tela">Central de exemplos</h1><button class="nui-bt nui-bt-primario" data-icone="prancheta" type="button">Novo caso</button></div>
     <div class="nui-barra">
       <input type="text" placeholder="Caso, nota, código ou nome do parceiro">
       <select><option>Todas as empresas</option><option>Empresa 1</option></select>
-      <button class="nui-bt nui-bt-primario" type="button">Atualizar</button>
+      <button class="nui-bt nui-bt-neutro" data-icone="atualizar" type="button">Atualizar</button>
       <span class="nui-status">2 caso(s) · 1 atrasado(s)</span>
     </div>
     <div class="nui-barra">
       <div class="nui-abas"><button class="nui-aba sel" type="button">Comigo</button><button class="nui-aba" type="button">Todos</button><button class="nui-aba" type="button">Fechados</button></div>
-      <span class="nui-espaco"></span>
-      <button class="nui-bt nui-bt-secundario" type="button">Novo caso</button>
     </div>
   </section>
 
@@ -73,11 +71,15 @@
   <section class="cat-peca">
     <h2>Ações e formulário em painel</h2>
     <p class="cat-uso"><code>.nui-acoes</code> (só os botões que o servidor devolveu), <code>.nui-painel</code> &gt; <code>h2</code> + <code>.nui-ajuda</code> + <code>.nui-campo</code> (<code>.nui-par</code> = dois por linha, vira um abaixo de 560 px).</p>
+    <p class="cat-uso">Botões em níveis (1.8.0): <code>.nui-bt-primario</code> (um só, a ação do momento) · <code>.nui-bt-acao</code> (outra decisão) · <code>.nui-bt-consulta</code> (abrir, anexar) · <code>.nui-bt-perigo-leve</code> (fechar/excluir, vai para o fim) · <code>.nui-bt-neutro</code> (atualizar, cancelar). Ícone: <code>U.icone(nome)</code> no começo do botão.</p>
     <div class="nui-acoes">
-      <button class="nui-bt nui-bt-primario" type="button">Registrar devolução</button>
-      <button class="nui-bt nui-bt-secundario" type="button">Abrir nota</button>
-      <button class="nui-bt nui-bt-secundario" type="button">Fechar caso</button>
+      <button class="nui-bt nui-bt-primario" data-icone="editar" type="button">Registrar devolução</button>
+      <button class="nui-bt nui-bt-acao" data-icone="x" type="button">Recusar devolução</button>
+      <button class="nui-bt nui-bt-perigo-leve" data-icone="arquivar" type="button">Fechar caso</button>
+      <button class="nui-bt nui-bt-consulta" data-icone="abrir" type="button">Abrir nota</button>
+      <button class="nui-bt nui-bt-consulta" data-icone="clipe" type="button">Anexar arquivo</button>
     </div>
+    <p class="cat-uso">Todos os ícones: <span id="catIcones"></span></p>
     <div class="nui-painel">
       <h2>Registrar devolução</h2>
       <p class="nui-ajuda">O destino do crédito é obrigatório: o financeiro executa o que for escolhido aqui.</p>
@@ -125,6 +127,8 @@
   </section>
 </div>
 <script>
+  document.querySelectorAll("[data-icone]").forEach(function (b) { b.insertAdjacentHTML("afterbegin", Nitron.ui.icone(b.getAttribute("data-icone"))); });
+  document.getElementById("catIcones").innerHTML = Nitron.ui.icone.nomes.map(function (n) { return "<span title=\"" + n + "\" style=\"display:inline-flex;align-items:center;gap:4px;margin-right:12px\">" + Nitron.ui.icone(n) + n + "</span>"; }).join("");
   document.getElementById('versao').textContent = 'nitron-ui ' + Nitron.versao;
   Nitron.ui.grade(document.getElementById('g-exemplo'), { id: 'cat-ux', chave: 'nufin', exportar: false, vazio: 'Sem títulos da venda.',
     colunas: [{ campo: 'nufin', titulo: 'Nº único', tipo: 'codigo' }, { campo: 'valor', titulo: 'Valor', tipo: 'moeda', total: true },

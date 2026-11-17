@@ -130,6 +130,34 @@
 .nui-cartao-atencao { background: var(--nui-atencao-fundo); border-color: #f0d49a; }
 .nui-cartao-erro { background: var(--nui-erro-fundo); border-color: #f2b8b2; }
 .nui-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+/* Botões em níveis (1.8.0). Cada nível com cara própria, para ação nunca parecer filtro:
+   .nui-bt-primario (cheio, a ação do momento) · .nui-bt-acao (contorno + ícone azul, outra decisão)
+   .nui-bt-consulta (só texto azul: abrir nota, anexar) · .nui-bt-perigo-leve (texto vermelho, vai para o fim de .nui-acoes)
+   .nui-bt-neutro (cinza claro: atualizar, cancelar). Filtro/colunas/exportar da grade seguem .nui-bt-secundario. Ícone: U.icone(nome). */
+.nui-bt { transition: background-color .12s, border-color .12s, box-shadow .12s, color .12s; }
+.nui-bt:active:not(:disabled) { transform: translateY(1px); }
+.nui-bt:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(10, 110, 168, .3); }
+.nui-bt > svg { width: 16px; height: 16px; flex: none; vertical-align: -3px; margin-right: 7px; }
+.nui-pagina .nui-bt { display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; border-radius: 8px; }
+.nui-pagina .nui-bt > svg { margin-right: 0; vertical-align: 0; }
+.nui-bt-primario { border-color: var(--nui-destaque); box-shadow: 0 1px 2px rgba(16, 24, 40, .18); }
+.nui-bt-primario:hover:not(:disabled) { background: #085d8f; border-color: #085d8f; }
+.nui-bt-acao { background: #fff; color: var(--nui-texto); border-color: #c3cedb; box-shadow: 0 1px 2px rgba(16, 24, 40, .06); }
+.nui-bt-acao > svg, .nui-bt-acao > .nui-ico { color: var(--nui-destaque); }
+/* No Vue o ícone entra num <span class="nui-ico" v-html="icone('ok')"> (v-html precisa de elemento próprio). */
+.nui-ico { display: inline-flex; flex: none; }
+.nui-ico:empty { display: none; }
+.nui-bt > .nui-ico { margin-right: 7px; vertical-align: -3px; }
+.nui-pagina .nui-bt > .nui-ico { margin-right: 0; vertical-align: 0; }
+.nui-bt-acao:hover:not(:disabled) { background: #f2f7fb; border-color: #8fa4bb; }
+.nui-bt-consulta { background: transparent; color: var(--nui-destaque); padding-left: 10px; padding-right: 10px; }
+.nui-bt-consulta:hover:not(:disabled) { background: #e8f2f9; }
+.nui-bt-perigo-leve { background: transparent; color: var(--nui-erro); padding-left: 10px; padding-right: 10px; }
+.nui-bt-perigo-leve:hover:not(:disabled) { background: var(--nui-erro-fundo, #fdecea); }
+.nui-acoes > .nui-bt-perigo-leve { order: 99; margin-left: auto; }
+.nui-bt-neutro { background: #eef2f6; color: #3b4a5a; border-color: #eef2f6; }
+.nui-bt-neutro:hover:not(:disabled) { background: #e2e8ef; border-color: #e2e8ef; }
+.nui-cabeca > .nui-bt { margin-left: auto; }
 .nui-painel { background: #fcfcfd; border: 1px solid var(--nui-linha); border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; max-width: 900px; }
 .nui-painel > h2, .nui-secao { margin: 0 0 10px; font-size: var(--nui-t-leitura); font-weight: 700; }
 .nui-ajuda { margin: 0 0 10px; color: var(--nui-suave); }
