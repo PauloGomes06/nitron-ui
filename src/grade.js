@@ -1,6 +1,6 @@
 /* Nitron.ui.grade — tabela de dados padrão: busca, filtros (em modal), filtros salvos, colunas, ordenação,
    total, seleção e exportação .xlsx. Com `id`, guarda o que cada pessoa configurou (Nitron.pref),
-   inclusive a ORDEM das colunas (arrastar o cabeçalho, ou as setas em Colunas).
+   inclusive a ORDEM das colunas (arrastar o cabeçalho, ou a linha em Colunas).
 
    var g = Nitron.ui.grade(document.querySelector("#lista"), {
      id: "titulos-receber",                // chave das preferências; sem id, nada é guardado
@@ -483,11 +483,11 @@
     }
 
     function abreColunas() {
-      var html = '<div class="nui-f-dica">Escolha o que aparece e a ordem (setas, ou arraste o cabeçalho na grade). Vale também para a exportação. Em colunas de valor, "Somar" mostra o total no rodapé e no Excel.</div><div class="nui-colunas">' +
+      var html = '<div class="nui-f-dica">Escolha o que aparece e a ordem (arraste a linha, ou ⤒ para mandar ao topo). Vale também para a exportação. Em colunas de valor, "Somar" mostra o total no rodapé e no Excel.</div><div class="nui-colunas">' +
         ordenadas().map(function (c) {
-          return '<div class="nui-col-linha"><label class="nui-f-op"><input type="checkbox" class="nui-col-ver" value="' + esc(c.campo) + '"' + (estado.ocultas.indexOf(c.campo) < 0 ? " checked" : "") + "> " + esc(c.titulo || c.campo) + "</label>" +
+          return '<div class="nui-col-linha"><span class="nui-col-pega" title="Arraste para mudar de lugar" aria-hidden="true">⠿</span><label class="nui-f-op"><input type="checkbox" class="nui-col-ver" value="' + esc(c.campo) + '"' + (estado.ocultas.indexOf(c.campo) < 0 ? " checked" : "") + "> " + esc(c.titulo || c.campo) + "</label>" +
             (totalizavel(c) ? '<label class="nui-col-somar" title="Somar no rodapé"><input type="checkbox" class="nui-col-tot" value="' + esc(c.campo) + '"' + (totaliza(c) ? " checked" : "") + "> Somar</label>" : "") +
-            '<span class="nui-col-mover"><button type="button" data-mover="-1" title="Subir">↑</button><button type="button" data-mover="1" title="Descer">↓</button></span></div>';
+            '<span class="nui-col-mover"><button type="button" data-mover="topo" title="Mandar para o topo">⤒</button><button type="button" data-mover="-1" title="Subir">↑</button><button type="button" data-mover="1" title="Descer">↓</button></span></div>';
         }).join("") + "</div>";
       var mc = N.ui.modal({
         titulo: "Colunas",
@@ -513,9 +513,76 @@
       mc.corpo.querySelectorAll("button[data-mover]").forEach(function (b) {
         b.onclick = function () {
           var linha = b.closest(".nui-col-linha"), pai = linha.parentNode;
-          if (b.dataset.mover === "-1") { if (linha.previousElementSibling) pai.insertBefore(linha, linha.previousElementSibling); }
+          if (b.dataset.mover === "topo") {
+            pai.insertBefore(linha, pai.firstElementChild);
+            mc.corpo.scrollTop = 0;
+            linha.classList.remove("nui-col-movida");
+            void linha.offsetWidth; // reinicia o destaque
+            linha.classList.add("nui-col-movida");
+          } else if (b.dataset.mover === "-1") { if (linha.previousElementSibling) pai.insertBefore(linha, linha.previousElementSibling); }
           else if (linha.nextElementSibling) pai.insertBefore(linha.nextElementSibling, linha);
+          b.focus({ preventScroll: true }); // mudar de lugar no DOM tira o foco de quem usa o teclado
         };
+      });
+      arrastaLinhas(mc.corpo.querySelector(".nui-colunas"), mc.corpo);
+    }
+
+    /* Arrasta as linhas de "Colunas" e rola a janela quando o ponteiro chega na borda. Com o mouse pega em qualquer
+       ponto da linha; no toque só na alça, para o dedo no resto da linha continuar rolando a lista. */
+    function arrastaLinhas(lista, rolagem) {
+      lista.addEventListener("pointerdown", function (e) {
+        var linha = e.target.closest(".nui-col-linha");
+        if (!linha || e.button || e.target.closest("button, input")) return;
+        if (e.pointerType === "touch" && !e.target.closest(".nui-col-pega")) return;
+        var y0 = e.clientY, y = y0, id = e.pointerId, arrastando = false, quadro = 0;
+
+        function posiciona() {
+          var antes = [].find.call(lista.children, function (l) {
+            if (l === linha) return false;
+            var r = l.getBoundingClientRect();
+            return y < r.top + r.height / 2;
+          }) || null;
+          if (antes !== linha.nextElementSibling) lista.insertBefore(linha, antes);
+        }
+        function rola() {
+          var r = rolagem.getBoundingClientRect(), borda = 36;
+          var passo = y < r.top + borda ? y - r.top - borda : y > r.bottom - borda ? y - r.bottom + borda : 0;
+          if (passo) {
+            rolagem.scrollTop += Math.max(-14, Math.min(14, passo / 2));
+            posiciona();
+          }
+          quadro = requestAnimationFrame(rola);
+        }
+        function move(ev) {
+          if (ev.pointerId !== id) return;
+          y = ev.clientY;
+          if (!arrastando) {
+            if (Math.abs(y - y0) < 5) return; // clique comum: marca ou desmarca a coluna
+            arrastando = true;
+            linha.classList.add("nui-col-arrastando");
+            lista.classList.add("nui-col-em-arraste");
+            quadro = requestAnimationFrame(rola);
+          }
+          ev.preventDefault();
+          posiciona();
+        }
+        function engole(ev) { ev.preventDefault(); ev.stopPropagation(); }
+        function solta(ev) {
+          if (ev.pointerId !== id) return;
+          document.removeEventListener("pointermove", move);
+          document.removeEventListener("pointerup", solta);
+          document.removeEventListener("pointercancel", solta);
+          cancelAnimationFrame(quadro);
+          if (!arrastando) return;
+          linha.classList.remove("nui-col-arrastando");
+          lista.classList.remove("nui-col-em-arraste");
+          // o click que vem logo depois de soltar não pode desmarcar a coluna
+          document.addEventListener("click", engole, true);
+          setTimeout(function () { document.removeEventListener("click", engole, true); }, 0);
+        }
+        document.addEventListener("pointermove", move);
+        document.addEventListener("pointerup", solta);
+        document.addEventListener("pointercancel", solta);
       });
     }
 
