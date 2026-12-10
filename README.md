@@ -4,7 +4,7 @@ Biblioteca das telas HTML5 do Sankhya da Nitron: chamadas ao gateway, modal, avi
 Um arquivo, sem dependências, com o CSS embutido.
 
 ```html
-<script>document.write('<script src="https://cdn.jsdelivr.net/gh/PauloGomes06/nitron-ui@main/carregar.js?tela=MINHA-TELA&d=' +
+<script>document.write('<script src="https://cdn.jsdelivr.net/gh/Nitronplast/nitron-ui@main/carregar.js?tela=MINHA-TELA&d=' +
   new Date().toISOString().slice(0, 10) + '"></script>');</script>
 ```
 
@@ -15,8 +15,14 @@ uma 2.0, muda o `PADRAO` ou põe as telas uma a uma em `TELAS`, sem republicar d
 Testar outra versão num navegador só: localStorage `"nitron-ui:versao"` = `"1.5.0"` ou hash de commit.
 
 **Publicar:** mudar `version` no `package.json` → `node build.mjs` → testes → commit → tag `vX.Y.Z` → push do main e da tag →
-`curl https://purge.jsdelivr.net/gh/PauloGomes06/nitron-ui@1/dist/nitron-ui.js` (sem isso o CDN segura a anterior por até 12 h).
-Mexeu no `carregar.js`: push no main e `curl https://purge.jsdelivr.net/gh/PauloGomes06/nitron-ui@main/carregar.js`.
+`curl https://purge.jsdelivr.net/gh/Nitronplast/nitron-ui@1/dist/nitron-ui.js` (sem isso o CDN segura a anterior por até 12 h).
+Mexeu no `carregar.js`: push no main e `curl https://purge.jsdelivr.net/gh/Nitronplast/nitron-ui@main/carregar.js`.
+
+**Endereço antigo:** o repositório era `PauloGomes06/nitron-ui` e foi para a organização em 10/12/2026. Telas já publicadas
+ainda carregam `gh/PauloGomes06/nitron-ui@...`, que o GitHub e o jsDelivr redirecionam (testado com versão nova publicada
+depois da transferência). O cache do jsDelivr é por endereço: até a última tela trocar, faça o purge **também** com
+`PauloGomes06` no lugar de `Nitronplast` nos dois comandos acima. Não crie repositório `nitron-ui` na conta do Paulo: isso
+mata o redirecionamento e derruba essas telas.
 Antes da tag, dá para testar na HML pelo hash do commit (localStorage acima).
 
 ## Uso
